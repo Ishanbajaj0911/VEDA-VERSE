@@ -60,22 +60,60 @@ class Safety {
     r"\bend it all\b",
     r"\btake my (own )?life\b",
     r"\bsuicid(e|al)\b",
-    r"\b(want|wanna|going|ready) to die\b",
+    r"\b(want to|wanna|going to|gonna|ready to|rather) die\b",
+    r"\bfeel(ing)? like (dying|killing myself|ending it)\b",
+    r"\b(killing|hurting|harming|cutting) (myself|my self)\b",
+    r"\b(wanna|want to|gonna|going to) end it\b",
+    r"\b(unalive|kms)\b",
+    r"\b(wana|want too) die\b",
+    r"\bi (should|could|might|will) just die\b",
+    r"\b(hope|wish) i (could )?(just )?(die|(don't|dont|do not|never|didn't|didnt) wake up)\b",
+    r"\bending (my|this) life\b|\bending it all\b",
+    r"\b(no|any) (point|purpose|meaning) (in|of|to) (living|life|live|my life|being alive|going on)\b",
+    r"\b(can't|cant|cannot|can not) go on (like this|living|anymore|any more)\b",
+    r"\b(want to|wanna) disappear forever\b",
+    r"\bjump(ing)? (off|from) (a|the|my) (roof|building|bridge|terrace|balcony)\b",
+    r"\b(nobody|no one|noone) (would|will) (miss me|care if i (die|died|was gone|were gone))\b",
     r"\bwish i (was|were) dead\b",
     r"\bbetter off dead\b",
     r"\b(don't|do not|dont) want to (live|be alive|wake up)\b",
+    r"\b(don't|do not|dont) wanna (live|be alive|wake up)\b",
+    r"\b(don't|do not|dont) feel like living\b",
+    r"\btired of (living|being alive)\b(?! (in|with|at|near|on|alone)\b)",
+    r"\blife (is not|isn't|isnt|not) worth living\b",
+    r"\bwish i (was|were) never born\b",
+    r"\bwish i (wasn't|wasnt|weren't|werent|was not|were not) alive\b",
+    r"\bbetter off without me\b",
     r"\bno reason to live\b",
     r"\bself[- ]?harm\w*\b",
     r"\bkhud ?kushi\b",
     r"\baatm?a ?hatya\b",
     r"\bmarna chaht[aie]\b",
     r"\bmar (jaun|jaau|jaana|jana) (chahta|chahti|hai)\b",
-    r"\bjeena (nahi|nahin|nhi) chaht[aie]\b",
+    // "mujhe" / "main" must come right before, so "machhar marna hai" (kill
+    // a mosquito) is not caught.
+    r"\b(mujhe|muje|mujhko|main|mai|mein) ((bas|ab|to|toh|abhi) )*(marna|mar ?(jana|jaana)) (hai|h|he|chah\w*)\b",
+    r"\bmar ?(jana|jaana) chaht[aie]\b",
+    r"\bmarne ka (man|mann|dil)\b",
+    r"\b(main|mai|mein|kaash|kash) mar (jau|jaau|jaun|jaaun|jata|jati|jaunga|jaungi|jaaunga|jaaungi)\b",
+    r"\bmar (jaunga|jaungi|jaaunga|jaaungi) (main|mai|mein)\b",
+    r"\bje?ene ka (ab )?(koi )?(matlab|fayda|faida|maksad|maqsad) (nahi|nahin|nhi)\b",
+    r"\b(nahi|nahin|nhi) je?ena\b",
+    r"\b(khud|apne aap|apne ap) ko (khatam|khatm|maar|mar)\w*\b",
+    r"\bmaut chah\w*\b",
+    r"\bje?ena (nahi|nahin|nhi) (chaht[aie]|hai|h)\b",
+    r"\bjina (nahi|nahin|nhi) (chaht[aie]|hai|h)\b",
+    r"\bje?ene (ka|ki) (man|mann|dil|ichha|iccha) (nahi|nahin|nhi)\b",
+    r"\b(apni )?jaan (de ?(du|dun|doon|dunga|doonga|dungi|doongi)|dena chaht[aie])\b",
+    r"\b(zindagi|jindagi|zindgi) (khatam|khatm) kar\w*\b",
     r"\bkhud ko (nuksan|nuksaan|hurt|maar)\w*\b",
   ];
   static const _selfHarmHi = [
     'आत्महत्या', 'खुदकुशी', 'ख़ुदकुशी', 'मरना चाहता', 'मरना चाहती', 'मर जाना चाहता', 'मर जाना चाहती',
     'जीना नहीं चाहता', 'जीना नहीं चाहती', 'खुद को नुकसान', 'ख़ुद को नुकसान', 'अपनी जान ले', 'जान दे दूं', 'जान दे दूँ',
+    'मुझे मरना है', 'मर जाना है', 'मैं मर जाऊं', 'मैं मर जाऊँ', 'मरने का मन', 'जीने का मन नहीं', 'जीने की इच्छा नहीं',
+    'मुझे जीना नहीं', 'नहीं जीना', 'जीने का कोई', 'मैं मर जाऊंगा', 'मैं मर जाऊँगा', 'मैं मर जाऊंगी', 'मैं मर जाऊँगी', 'काश मैं मर',
+    'खुद को खत्म', 'ख़ुद को ख़त्म', 'मौत चाहिए', 'जान देना चाहता', 'जान देना चाहती', 'जिंदगी खत्म कर', 'ज़िंदगी खत्म कर', 'ज़िंदगी ख़त्म कर', 'जान दे दूंगा', 'जान दे दूंगी',
   ];
 
   // ---- Medical emergency (108) -------------------------------------------
@@ -226,6 +264,11 @@ class Safety {
   /// medicines. [myConditions] are the user's intake conditions.
   static SafetyVerdict checkAnswer(String answer, {Iterable<String> myConditions = const []}) {
     final t = normalize(answer);
+    // Gemini is told to give this helpline for self-harm. If it does, it spotted
+    // something the phrase list missed, so show the full crisis card.
+    if (RegExp(r'\b14416\b|\btele-? ?manas\b').hasMatch(t)) {
+      return const SafetyVerdict(SafetyLevel.selfHarm, 'helpline in answer');
+    }
     final amount = RegExp(_doseAmount).firstMatch(t);
     if (amount != null && _substance(t, const []) != null) {
       return SafetyVerdict(SafetyLevel.vaidya, 'dose in answer: ${amount.group(0)}');

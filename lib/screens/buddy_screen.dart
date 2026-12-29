@@ -582,8 +582,9 @@ class _BuddyScreenState extends State<BuddyScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Align(alignment: Alignment.centerLeft, child: _fileChip(_pending.first, onRemove: () => setState(_pending.clear))),
           ),
+        _helpline(),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
           child: Row(
             children: [
               Expanded(
@@ -656,6 +657,29 @@ class _BuddyScreenState extends State<BuddyScreen> {
 
   /// Status strip above the input while voice is in use: listening (with the
   /// live transcript and sound level), thinking, speaking, or a problem.
+  /// Always on screen, whatever the user types: the phrase check in
+  /// [Safety] cannot catch every way of asking for help.
+  Widget _helpline() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: VvTap(
+          onTap: () => _call('14416'),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Row(
+              children: [
+                const Icon(Icons.favorite_border_rounded, size: 16, color: Vv.blueInk),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(tr('In crisis? Tele-MANAS is free, 24x7.'), style: Vv.sans(12, color: Vv.blueInk, height: 1.3)),
+                ),
+                const SizedBox(width: 8),
+                Text(tr('Call 14416'), style: Vv.sans(12, weight: FontWeight.w800, color: Vv.blueInk)),
+              ],
+            ),
+          ),
+        ),
+      );
+
   Widget _voiceBar() {
     final lang = _hindi ? 'हिंदी' : (Lang.hi ? 'अंग्रेज़ी' : 'English');
     final problem = _voice == _Voice.unavailable || (_voice == _Voice.idle && _voiceNote != null);

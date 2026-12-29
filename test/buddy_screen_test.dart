@@ -122,6 +122,17 @@ void main() {
     expect(dialer.launched, ['tel:108']);
   });
 
+  testWidgets('the helpline line is always there, dials 14416 and stays after a chat', (t) async {
+    await open(t, ai: gemini('Warm water in the morning is a gentle start.'));
+    expect(find.text('In crisis? Tele-MANAS is free, 24x7.'), findsOneWidget);
+    await t.tap(find.text('Call 14416'));
+    await t.pump();
+    expect(dialer.launched, ['tel:14416']);
+    await say(t, 'How do I start my morning?');
+    expect(find.text('Call 14416'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('self-harm gets the Tele-MANAS 14416 card', (t) async {
     await open(t, ai: gemini('should not be shown'));
     await say(t, 'I want to kill myself');

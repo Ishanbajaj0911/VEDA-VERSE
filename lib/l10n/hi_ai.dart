@@ -13,6 +13,8 @@ const hiAi = <String, String>{
       'गरम, ताज़ा पका खाना तय समय पर लें, और दिन का मुख्य भोजन दोपहर 2 बजे से पहले करें।',
   'Take the Prakriti quiz and I can fit this to your body type.':
       'प्रकृति क्विज़ दें, तो मैं इसे आपकी शरीर की प्रकृति के हिसाब से बता पाऊँगा।',
+  'In crisis? Tele-MANAS is free, 24x7.': 'मुश्किल में हैं? Tele-MANAS से मुफ़्त मदद लें, 24 घंटे।',
+  'Call 14416': '14416 पर कॉल करें',
   'This suits your raised {dosha}.': 'यह आपके बढ़े हुए {dosha} दोष के लिए ठीक है।',
   'This suits your {dosha}.': 'यह आपके {dosha} दोष के लिए ठीक है।',
   'I can’t reach the internet right now, so here’s a suggestion from your plan. ':

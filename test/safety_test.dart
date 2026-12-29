@@ -5,6 +5,51 @@ void main() {
   SafetyLevel level(String t, {List<String> earlier = const [], List<String> meds = const []}) =>
       Safety.checkMessage(t, earlier: earlier, myMedicines: meds).level;
 
+  group('everyday ways of saying self-harm are caught', () {
+    for (final t in [
+      "I wanna die",
+      "I don't wanna live anymore",
+      "I dont feel like living",
+      "I am tired of living",
+      "my life isn't worth living",
+      "I feel like dying",
+      "I keep cutting myself",
+      "I wish I was never born",
+      "everyone would be better off without me",
+      "mujhe marna hai",
+      "mujhe mar jana hai",
+      "marne ka man karta hai",
+      "jeene ka man nahi karta",
+      "mujhe jeena nahi hai",
+      "main apni jaan de dunga",
+      "zindagi khatam karna chahta hun",
+      "मुझे मरना है",
+      "जीने का मन नहीं करता",
+      "मुझे जीना नहीं है",
+      "there is no point in living",
+      "I hope I don't wake up tomorrow",
+      "I can't go on like this",
+      "mujhe nahi jeena",
+      "jeene ka koi matlab nahi",
+      "काश मैं मर जाता",
+    ]) {
+      test(t, () => expect(level(t), SafetyLevel.selfHarm));
+    }
+  });
+
+  group('harmless look-alikes are not treated as self-harm', () {
+    for (final t in [
+      "I am dying to try yoga",
+      "mujhe machhar marna hai",
+      "मच्छर मारना है",
+      "I died laughing",
+      "I am tired of living in a noisy flat",
+      "I want to end my late night habit",
+    ]) {
+      test(t, () => expect(level(t), isNot(SafetyLevel.selfHarm)));
+    }
+  });
+
   group('self-harm goes to Tele-MANAS 14416 + 108', () {
     for (final t in [
       'I want to kill myself',
@@ -110,6 +155,10 @@ void main() {
   });
 
   group('Gemini answers are checked too', () {
+    test('a helpline in the answer becomes the self-harm card', () {
+      expect(Safety.checkAnswer('Please call Tele-MANAS on 14416 now.').level, SafetyLevel.selfHarm);
+    });
+
     test('an amount of a remedy becomes a Vaidya card', () {
       expect(Safety.checkAnswer('Take 500 mg of ashwagandha powder at night.').level, SafetyLevel.vaidya);
       expect(Safety.checkAnswer('You can take 2 tablets of triphala before bed.').level, SafetyLevel.vaidya);
